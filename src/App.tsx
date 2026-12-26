@@ -30,7 +30,7 @@ const startView = query.get('view') as View
 const startLang = query.get('lang') as Lang
 const sampleNumber = 'T7K4-M9XQ'
 const sampleCode = '274913'
-const emptyForm = {category:'', university:'', institution:'', sensitive:false, branch:false, title:'', description:'', attachment:'', contact:'platform', name:'', phone:'', identity:false, code:'', confirm:''}
+const emptyForm = {category:'', university:'', institution:'', sensitive:false, branch:false, title:'', description:'', attachments:[] as string[], contact:'', name:'', phone:'', identity:false, code:'', confirm:''}
 
 export default function App() {
   const [view, setView] = useState<View>(views.includes(startView) ? startView : 'home')
@@ -73,7 +73,7 @@ export default function App() {
     url.searchParams.set('lang',lang)
     history.replaceState(null,'',url)
   },[view,lang,palette])
-  const action = (label: string, next: View, variant='primary') => <button type="button" className={'button '+variant} onClick={() => go(next)}>{label}<Icon name="arrow" size={17}/></button>
+  const action = (label: string, next: View, variant='primary') => <button type="button" className={'button '+variant+(next==='file'?' filing-cta':'')} onClick={() => go(next)}>{label}<Icon name="arrow" size={17}/></button>
   const head = (title: string, sub: string, eyebrow: string) => <header className="page-intro"><div className="eyebrow"><span/>{eyebrow}</div><h1>{title}</h1><p>{sub}</p></header>
   const demoStatus = t('قيد المراجعة','En cours d’examen','ⴷⴳ ⵓⵙⵙⵉⵔⵎ')
   function progressCard() {
@@ -115,34 +115,101 @@ export default function App() {
       </section>
     </>
   }
-  const fileSteps = [t('موضوع الشكاية','Sujet','ⴰⵙⴳⵔ'),t('تفاصيل الشكاية','Description','ⴰⵙⵙⴼⵔⵓ'),t('التواصل والرمز السري','Contact et code secret','ⴰⵎⵢⴰⵡⴰⴹ ⴷ ⵜⴰⵙⴰⵔⵓⵜ')]
+  const fileSteps = [t('المشكل والمؤسسة','Problème et établissement','ⴰⴳⵓⵔ ⴷ ⵜⵎⵙⵏⵉⵜ'),t('تفاصيل الشكاية','Détails de la plainte','ⵜⵉⴼⵔⴰⵜⵉⵏ ⵏ ⵓⵛⴽⵉ'),t('الجواب والحماية','Réponse et protection','ⵜⴰⵎⵔⴰⵔⵓⵜ ⴷ ⵓⵎⵎⵙⵜⵏ')]
   const numberLabel = t('رقم التتبع','Numéro de suivi','ⵓⵟⵟⵓⵏ ⵏ ⵓⴹⴼⴰⵕ')
   const codeLabel = t('الرمز السري','Code secret','ⵜⴰⵙⴰⵔⵓⵜ ⵜⵓⴼⴼⵉⵔⵜ')
   const label = (name: string, field: ReactNode) => <label className="field"><span>{name}</span>{field}</label>
   function submitFile(event: FormEvent) {
     event.preventDefault()
     setError('')
-    if (step === 0 && categoryIndex < 0) {
-      setError(t('اختر مجال الشكاية.','Choisissez un sujet.','ⵙⵜⵉ ⴰⵙⴳⵔ.'))
+    if (step === 0) {
+      if (categoryIndex < 0) return setError(t('اختر نوع المشكل.','Choisissez un sujet.','ⵙⵜⵉ ⴰⵙⴳⵔ.'))
+      if (!form.university || !form.institution.trim()) return setError(t('حدد الجامعة والمؤسسة.','Précisez l’université et l’établissement.','ⵙⵜⵉ ⵜⴰⵙⴷⴰⵡⵉⵜ ⴷ ⵜⵎⵙⵏⵉⵜ.'))
+      setStep(1)
       return
     }
-    if (step < 2) {setStep(step+1);return}
-    if (form.code !== form.confirm || /^(\d)\1{5}$/.test(form.code) || ['123456','654321','012345'].includes(form.code)) {
-      setError(t('أدخل رمزاً من ستة أرقام يصعب تخمينه، ثم أكّده.','Choisissez un code à six chiffres difficile à deviner et confirmez-le.','ⵙⵜⵉ ⵜⴰⵙⴰⵔⵓⵜ ⵏ ⵙⴹⵉⵚ ⵏ ⵉⵣⵡⵉⵍⵏ.'))
+    if (step === 1) {
+      if (!form.title.trim()) return setError(t('اكتب عنواناً قصيراً.','Saisissez un titre court.','ⴰⵔⴰ ⴰⵣⵡⵍ ⴰⴳⵣⵣⵓⵍ.'))
+      if (form.description.trim().length < 15) return setError(t('اشرح ما وقع في 15 حرفاً على الأقل.','Décrivez les faits en 15 caractères minimum.','ⵙⵙⴼⵔⵓ ⵎⴰ ⵉⵊⵕⴰⵏ ⵙ 15 ⵏ ⵉⵙⴽⴽⵉⵍⵏ ⵓⴳⴰⵔ.'))
+      setStep(2)
       return
     }
+    if (!form.contact) return setError(t('اختر كيف نوصل إليك الجواب.','Choisissez comment recevoir la réponse.','ⵙⵜⵉ ⵎⴰⵎⴽ ⴰⴷ ⵜⴰⵎⵥⴷ ⵜⴰⵎⵔⴰⵔⵓⵜ.'))
+    if (form.contact === 'phone' && form.phone.replace(/\D/g,'').length < 10) return setError(t('أدخل رقم هاتف من 10 أرقام على الأقل.','Saisissez au moins 10 chiffres pour le téléphone.','ⴰⵔⴰ 10 ⵏ ⵉⵣⵡⵉⵍⵏ ⵏ ⵓⵜⵉⵍⵉⴼⵓⵏ ⵏⵖ ⵓⴳⴰⵔ.'))
+    const pin = form.code
+    if (!/^\d{6}$/.test(pin)) return setError(t('الرمز السري يتكون من 6 أرقام.','Le code secret doit contenir exactement 6 chiffres.','ⵜⴰⵙⴰⵔⵓⵜ ⵙ 6 ⵏ ⵉⵣⵡⵉⵍⵏ.'))
+    if (/^(\d)\1{5}$/.test(pin) || '01234567890'.includes(pin) || '09876543210'.includes(pin)) {
+      return setError(t('هذا الرمز سهل التخمين. تجنب الأرقام المتكررة أو المتتابعة.','Ce code est facile à deviner. Évitez les chiffres identiques ou consécutifs.','ⵙⵜⵉ ⵜⴰⵙⴰⵔⵓⵜ ⵢⴰⴹⵏ ⵙ ⵉⵣⵡⵉⵍⵏ ⵉⵎⵣⴰⵔⴰⵢⵏ.'))
+    }
+    if (pin !== form.confirm) return setError(t('الرمزان غير متطابقين.','Les deux codes ne correspondent pas.','ⵎⵣⴰⵔⴰⵢⵏⵜ ⵜⵙⵓⵔⴰ.'))
     const alphabet = 'ABCDEFGHJKMNPQRTUVWXY2346789'
     const chars = Array.from(crypto.getRandomValues(new Uint32Array(8)),value=>alphabet[value % alphabet.length]).join('')
     setReceipt(chars.slice(0,4)+'-'+chars.slice(4))
   }
   function filing() {
     if (receipt) return <>{head(t('تم استلام الشكاية','Plainte enregistrée','ⵉⵜⵜⵡⴰⵔⴰ ⵓⵛⴽⵉ'),demo,pages[1])}<section className="panel receipt"><span className="icon-box"><Icon name="check"/></span><h2>{numberLabel}</h2><div className="receipt-number mono" dir="ltr">{receipt}</div><p>{t('احتفظ بهذا الرقم واستخدمه مع رمزك السري. يعمل هذا الإيصال حتى تحديث الصفحة.','Conservez ce numéro et votre code secret. Ce reçu fonctionne jusqu’au rechargement de la page.','ⵃⴹⵓ ⵓⵟⵟⵓⵏ ⴷ ⵜⴰⵙⴰⵔⵓⵜ ⵏⵏⴽ.')}</p><button className="button primary" onClick={()=>{setTrackNumber(receipt);setTrackCode('');setTracked('');go('track')}}>{pages[2]}</button></section></>
-    const universityOptions = [['جامعة محمد الخامس','Université Mohammed V','ⵜⴰⵙⴷⴰⵡⵉⵜ ⵎⵓⵃⵎⵎⴷ V'],['جامعة القاضي عياض','Université Cadi Ayyad','ⵜⴰⵙⴷⴰⵡⵉⵜ ⵇⴰⴹⵉ ⵄⵉⵢⴰⴹ'],['جامعة ابن زهر','Université Ibn Zohr','ⵜⴰⵙⴷⴰⵡⵉⵜ ⵉⴱⵏ ⵣⵓⵀⵔ'],['جامعة أخرى','Autre université','ⵜⴰⵙⴷⴰⵡⵉⵜ ⵢⴰⴹⵏ']]
-    return <>{head(pages[1],t('أخبرنا بما حدث في ثلاث خطوات. استخدم بيانات وهمية في هذا النموذج.','Décrivez la situation en trois étapes avec des données fictives.','ⵙⵙⴼⵔⵓ ⵜⵉⵎⵙⴰⵍ ⵙ ⴽⵕⴰⴹ ⵏ ⵜⵙⵓⵔⵉⵏ.'),t('فضاء الطالب','Espace étudiant','ⴰⵎⴽⴰⵏ ⵏ ⵓⵏⵍⵎⴰⴷ'))}<div className="layout"><form className="panel form-panel" onSubmit={submitFile}><ol className="stepper">{fileSteps.map((name,index)=><li key={name} className={index<=step?'active':''} aria-current={index===step?'step':undefined}><span>{index<step?<Icon name="check" size={14}/>:index+1}</span>{name}</li>)}</ol><h2>{fileSteps[step]}</h2>
-    {step===0&&<><div className="picker" role="group" aria-label={fileSteps[0]}>{categories.map((item,index)=><button type="button" key={item.ar} aria-pressed={index===categoryIndex} className={index===categoryIndex?'selected':''} onClick={()=>{setCategoryIndex(index);setError('')}}><Icon name={item.icon}/>{categoryLabel(index)}</button>)}</div><div className="field-grid">{label(t('الجامعة','Université','ⵜⴰⵙⴷⴰⵡⵉⵜ'),<select required value={form.university} onChange={e=>set('university',e.target.value)}><option value="">{t('اختر الجامعة','Choisissez une université','ⵙⵜⵉ ⵜⴰⵙⴷⴰⵡⵉⵜ')}</option>{universityOptions.map(([ar,fr,zgh])=><option key={ar} value={ar}>{t(ar,fr,zgh)}</option>)}</select>)}{label(t('المؤسسة','Établissement','ⵜⴰⵎⵙⵏⵉⵜ'),<input required value={form.institution} onChange={e=>set('institution',e.target.value)} placeholder={t('مثال: كلية العلوم','Ex. Faculté des sciences','ⴰⵎⴷⵢⴰ ⵜⴰⵎⵙⵏⵉⵜ ⵏ ⵜⵎⴰⵙⵙⴰⵏⵉⵏ')}/>)}</div>{categoryIndex===6&&<><label className="choice"><input type="checkbox" checked={form.sensitive} onChange={e=>set('sensitive',e.target.checked)}/>{t('هذه حالة حساسة','Ce dossier est sensible','ⵉⵇⵇⵙ ⵓⴷⵓⵙⵉ ⴰⴷ')}</label>{form.sensitive&&<label className="choice"><input type="checkbox" checked={form.branch} onChange={e=>set('branch',e.target.checked)}/>{t('أوافق على اطلاع الفرع المحلي','J’autorise la section locale à consulter ce dossier','ⵇⴱⵍⵖ ⴰⴽⵛⵓⵎ ⵏ ⵜⵙⴳⴰ')}</label>}</>}</>}
-    {step===1&&<>{label(t('عنوان مختصر','Titre court','ⴰⵣⵡⵍ ⴰⴳⵣⵣⵓⵍ'),<input required maxLength={80} value={form.title} onChange={e=>set('title',e.target.value)}/>)}{label(t('ماذا حدث؟','Que s’est-il passé ?','ⵎⴰ ⵉⵊⵕⴰⵏ?'),<textarea required minLength={15} rows={6} value={form.description} onChange={e=>set('description',e.target.value)} />)}{label(t('وثيقة أو صورة (اختياري)','Document ou image (facultatif)','ⵜⴰⵙⵎⴰⵏⵜ ⵏⵖ ⵜⴰⵡⵍⴰⴼⵜ'),<input type="file" accept=".pdf,image/*" onChange={e=>set('attachment',e.target.files?.[0]?.name??'')}/>)}{form.attachment&&<p className="muted">{form.attachment}</p>}</>}
-    {step===2&&<>{label(t('طريقة التواصل','Mode de contact','ⴰⵏⴰⵡ ⵏ ⵓⵎⵢⴰⵡⴰⴹ'),<select value={form.contact} onChange={e=>set('contact',e.target.value)}><option value="platform">{t('عبر المنصة فقط','Via la plateforme','ⵙ ⵜⵙⵉⵍⴰ')}</option><option value="phone">{t('عبر المنصة والهاتف','Via la plateforme et par téléphone','ⵙ ⵜⵙⵉⵍⴰ ⴷ ⵓⵜⵉⵍⵉⴼⵓⵏ')}</option></select>)}{form.contact==='phone'&&<div className="field-grid">{label(t('الاسم (اختياري)','Nom (facultatif)','ⵉⵙⵎ'),<input value={form.name} onChange={e=>set('name',e.target.value)}/>)}{label(t('الهاتف','Téléphone','ⴰⵜⵉⵍⵉⴼⵓⵏ'),<input type="tel" required value={form.phone} onChange={e=>set('phone',e.target.value)}/>)}</div>}<label className="choice"><input type="checkbox" checked={form.identity} onChange={e=>set('identity',e.target.checked)}/>{t('أوافق على مشاركة هويتي مع الإدارة','J’autorise la communication de mon identité à l’administration','ⵇⴱⵍⵖ ⴰⴱⵟⵟⵓ ⵏ ⵜⵎⴰⴳⵉⵜ ⵉⵏⵓ ⴷ ⵜⴷⴱⵍⴰ')}</label><div className="field-grid">{label(codeLabel,<input required dir="ltr" type="password" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={form.code} onChange={e=>set('code',e.target.value)}/>)}{label(t('تأكيد الرمز السري','Confirmez le code secret','ⵙⵙⵉⴷⴷ ⵜⴰⵙⴰⵔⵓⵜ'),<input required dir="ltr" type="password" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={form.confirm} onChange={e=>set('confirm',e.target.value)}/>)}</div><p className="callout">{t('احتفظ برمزك. في الخدمة المقترحة يتطلب استرجاعه رقم هاتف مرفقاً بالملف.','Conservez votre code. Dans le service envisagé, la récupération exige un numéro de téléphone associé au dossier.','ⵃⴹⵓ ⵜⴰⵙⴰⵔⵓⵜ ⵏⵏⴽ.')}</p></>}
-    {error&&<p role="alert" className="error">{error}</p>}<div className="form-actions">{step>0&&<button type="button" className="button secondary" onClick={()=>{setStep(step-1);setError('')}}>{t('رجوع','Retour','ⴰⵖⵓⵍ')}</button>}<button className="button primary">{step<2?t('الخطوة التالية','Étape suivante','ⵜⴰⵙⵓⵔⵜ ⵉⴷⴷⴰⵏ'):t('إرسال الشكاية','Envoyer la plainte','ⴰⵣⴰⵏ ⵏ ⵓⵛⴽⵉ')}<Icon name="arrow" size={17}/></button></div></form><aside className="side-note"><span className="icon-box"><Icon name="shield"/></span><h3>{t('خصوصية ملفك','Confidentialité','ⵜⵓⴼⴼⵔⴰ')}</h3><p>{t('استخدم بيانات وهمية فقط. تبقى المدخلات في هذه الصفحة طوال الجلسة الحالية.','Utilisez uniquement des données fictives. Les saisies restent dans cette page pendant la session.','ⵙⵙⵎⵔⵙ ⵉⵙⴼⴽⴰ ⵏ ⵓⵔⵎⴰⵙ.')}</p></aside></div></>
+    const universityOptions = [
+      ['جامعة محمد الخامس، الرباط','Université Mohammed V, Rabat','ⵎⵓⵃⵎⵎⴷ V, ⵕⴱⴰⵟ'],
+      ['جامعة الحسن الثاني، الدار البيضاء','Université Hassan II, Casablanca','ⵃⴰⵙⴰⵏ II, ⴰⵏⴼⴰ'],
+      ['جامعة القاضي عياض، مراكش','Université Cadi Ayyad, Marrakech','ⵇⴰⴹⵉ ⵄⵉⵢⴰⴹ, ⵎⵕⵕⴰⴽⵛ'],
+      ['جامعة سيدي محمد بن عبد الله، فاس','Université Sidi Mohamed Ben Abdellah, Fès','ⵙⵉⴷⵉ ⵎⵓⵃⵎⵎⴷ ⴱⵏ ⵄⴱⴷⵍⵍⴰⵀ, ⴼⴰⵙ'],
+      ['جامعة ابن زهر، أكادير','Université Ibn Zohr, Agadir','ⵉⴱⵏ ⵣⵓⵀⵔ, ⴰⴳⴰⴷⵉⵔ'],
+      ['جامعة محمد الأول، وجدة','Université Mohammed Premier, Oujda','ⵎⵓⵃⵎⵎⴷ I, ⵡⵊⴷⴰ'],
+      ['جامعة عبد المالك السعدي، تطوان','Université Abdelmalek Essaâdi, Tétouan','ⵄⴱⴷ ⵍⵎⴰⵍⵉⴽ ⵙⵙⵄⴷⵉ, ⵜⵉⵟⵟⴰⵡⵉⵏ'],
+      ['جامعة مولاي إسماعيل، مكناس','Université Moulay Ismaïl, Meknès','ⵎⵓⵍⴰⵢ ⵉⵙⵎⴰⵄⵉⵍ, ⵎⴽⵏⴰⵙ'],
+      ['جامعة ابن طفيل، القنيطرة','Université Ibn Tofaïl, Kénitra','ⵉⴱⵏ ⵟⵓⴼⴰⵢⵍ, ⵇⵏⵉⵟⵕⴰ'],
+      ['جامعة الحسن الأول، سطات','Université Hassan Premier, Settat','ⵃⴰⵙⴰⵏ I, ⵙⵟⵟⴰⵜ'],
+      ['جامعة شعيب الدكالي، الجديدة','Université Chouaïb Doukkali, El Jadida','ⵛⵓⵄⴰⵢⴱ ⴷⴷⵓⴽⴽⴰⵍⵉ, ⵊⴷⵉⴷⴰ'],
+      ['جامعة السلطان مولاي سليمان، بني ملال','Université Sultan Moulay Slimane, Béni Mellal','ⵙⵙⵍⵟⴰⵏ ⵎⵓⵍⴰⵢ ⵙⵍⵉⵎⴰⵏ, ⴱⵏⵉ ⵎⵍⵍⴰⵍ'],
+    ]
+    const problem = t('ما نوع المشكل؟','Quel problème rencontrez-vous ?','ⵎⴰ ⵉⴳⴰ ⵓⴳⵓⵔ?')
+    const reply = t('كيف نوصل إليك الجواب؟','Comment souhaitez-vous recevoir la réponse ?','ⵎⴰⵎⴽ ⴰⴷ ⵜⴰⵎⵥⴷ ⵜⴰⵎⵔⴰⵔⵓⵜ?')
+    return <>{head(pages[1],t('أخبرنا بما حدث في ثلاث خطوات. استخدم بيانات وهمية في هذا النموذج.','Décrivez la situation en trois étapes avec des données fictives.','ⵙⵙⴼⵔⵓ ⵜⵉⵎⵙⴰⵍ ⵙ ⴽⵕⴰⴹ ⵏ ⵜⵙⵓⵔⵉⵏ.'),t('فضاء الطالب','Espace étudiant','ⴰⵎⴽⴰⵏ ⵏ ⵓⵏⵍⵎⴰⴷ'))}<div className="layout"><form className="panel form-panel" noValidate onChange={()=>setError('')} onSubmit={submitFile}><ol className="stepper">{fileSteps.map((name,index)=><li key={name} className={index<=step?'active':''} aria-current={index===step?'step':undefined}><span>{index<step?<Icon name="check" size={14}/>:index+1}</span>{name}</li>)}</ol><h2>{fileSteps[step]}</h2>
+    {step===0&&<>
+      <h3>{problem}</h3>
+      <div className="picker" role="group" aria-label={problem}>{categories.map((item,index)=>
+        <button type="button" key={item.ar} aria-pressed={index===categoryIndex} className={index===categoryIndex?'selected':''} onClick={()=>{
+          setCategoryIndex(index)
+          if(index!==6) setForm(previous=>({...previous,sensitive:false,branch:false}))
+          setError('')
+        }}><Icon name={item.icon}/>{categoryLabel(index)}</button>
+      )}</div>
+      {categoryIndex>=0&&<p className="muted">{categories[categoryIndex].help}</p>}
+      {categoryIndex===6&&<>
+        <label className="choice"><input type="checkbox" checked={form.sensitive} onChange={e=>set('sensitive',e.target.checked)}/>{t('هذه حالة حساسة (تحرش أو عنف)','Cette situation est sensible (harcèlement ou violence)','ⵉⵇⵇⵙ ⵓⴷⵓⵙⵉ ⴰⴷ (ⴰⴽⵔⴼ ⵏⵖ ⵜⴰⴽⵕⵓⴹⵜ)')}</label>
+        <p className="muted">{t('اختر هذا الخيار لطلب حصر الاطلاع على الشكاية في عدد محدود من الأشخاص.','Cochez cette case pour demander un accès restreint au dossier.','ⵙⵜⵉ ⴰⴷ ⵜⵙⵓⵜⵔⴷ ⴰⴽⵛⵓⵎ ⵉⵎⵥⵉⵢⵏ ⵖⵔ ⵓⴷⵓⵙⵉ.')}</p>
+        <label className="choice"><input type="checkbox" checked={form.branch} onChange={e=>set('branch',e.target.checked)}/>{t('أوافق على أن يطّلع فرع المنظمة في مؤسستي على الشكاية','J’autorise la section locale de mon établissement à consulter ce dossier','ⵇⴱⵍⵖ ⴰⴽⵛⵓⵎ ⵏ ⵜⵙⴳⴰ ⵏ ⵜⵎⵙⵏⵉⵜ ⵉⵏⵓ ⵖⵔ ⵓⴷⵓⵙⵉ')}</label>
+      </>}
+      <div className="field-grid">{label(t('الجامعة','Université','ⵜⴰⵙⴷⴰⵡⵉⵜ'),<select required value={form.university} onChange={e=>set('university',e.target.value)}><option value="">{t('اختر الجامعة','Choisissez une université','ⵙⵜⵉ ⵜⴰⵙⴷⴰⵡⵉⵜ')}</option>{universityOptions.map(([ar,fr,zgh])=><option key={ar} value={ar}>{t(ar,fr,zgh)}</option>)}</select>)}{label(t('المؤسسة','Établissement','ⵜⴰⵎⵙⵏⵉⵜ'),<input required value={form.institution} onChange={e=>set('institution',e.target.value)} placeholder={t('مثال: كلية العلوم','Ex. Faculté des sciences','ⴰⵎⴷⵢⴰ ⵜⴰⵎⵙⵏⵉⵜ ⵏ ⵜⵎⴰⵙⵙⴰⵏⵉⵏ')}/>)}</div>
+    </>}
+    {step===1&&<>
+      {label(t('عنوان مختصر','Titre court','ⴰⵣⵡⵍ ⴰⴳⵣⵣⵓⵍ'),<input required maxLength={80} placeholder={t('مثلاً: نقطة ناقصة في مادة','Ex. Une note manque dans une matière','ⴰⵎⴷⵢⴰ ⵜⴰⵏⵇⵇⵉⴹⵜ ⵉⵅⵚⵚⴰⵏ')} value={form.title} onChange={e=>set('title',e.target.value)}/>)}
+      {label(t('ماذا وقع؟','Que s’est-il passé ?','ⵎⴰ ⵉⵊⵕⴰⵏ?'),<textarea required aria-describedby="facts-help" minLength={15} rows={6} value={form.description} onChange={e=>set('description',e.target.value)} />)}
+      <p id="facts-help" className="muted">{t('متى وأين، وما الذي طلبته من الإدارة إن سبق أن تواصلت معها.','Quand et où ? Si vous avez déjà contacté l’administration, qu’avez-vous demandé ?','ⵎⴰⵏⴰⴳ ⴷ ⵎⴰⵏⵉ? ⵎⴰ ⵜⵙⵓⵜⵔⴷ ⵖⵔ ⵜⴷⴱⵍⴰ?')}</p>
+      {label(t('وثائق أو صور (اختياري)','Documents ou images (facultatif)','ⵜⵉⵙⵎⴰⵏⵉⵏ ⵏⵖ ⵜⵉⵡⵍⴰⴼⵉⵏ'),<input type="file" multiple accept=".pdf,image/*" onChange={e=>set('attachments',Array.from(e.target.files??[],file=>file.name))}/>)}
+      <p className="muted">{t('يحتفظ النموذج بأسماء الملفات فقط في ذاكرة الصفحة.','Seuls les noms des fichiers restent en mémoire sur cette page.','ⵉⵙⵎⴰⵡⵏ ⵏ ⵉⴼⵓⵢⵍⴰ ⴽⴰ ⴰⴷ ⵉⵜⵜⵖⵉⵎⴰⵏ ⴳ ⵜⵙⵏⴰ ⴰⴷ.')}</p>
+      {form.attachments.length>0&&<p className="muted">{form.attachments.join(lang==='ar'?'، ':', ')}</p>}
+    </>}
+    {step===2&&<>
+      <h3>{reply}</h3>
+      <div className="picker field-grid" role="group" aria-label={reply}>
+        {(['platform','phone'] as const).map(mode=><button key={mode} type="button" aria-pressed={form.contact===mode} className={form.contact===mode?'selected':''} onClick={()=>{set('contact',mode);setError('')}}>
+          {mode==='platform'?t('عبر المنصة فقط','Via la plateforme','ⵙ ⵜⵙⵉⵍⴰ ⴽⴰ'):t('عبر المنصة والهاتف','Via la plateforme et par téléphone','ⵙ ⵜⵙⵉⵍⴰ ⴷ ⵓⵜⵉⵍⵉⴼⵓⵏ')}
+        </button>)}
+      </div>
+      {form.contact==='phone'&&<div className="field-grid">
+        {label(t('رقم الهاتف','Téléphone','ⴰⵜⵉⵍⵉⴼⵓⵏ'),<input type="tel" dir="ltr" required placeholder="0600 555 000" value={form.phone} onChange={e=>set('phone',e.target.value)}/>)}
+        {label(t('الاسم (اختياري)','Nom (facultatif)','ⵉⵙⵎ'),<input value={form.name} onChange={e=>set('name',e.target.value)}/>)}
+      </div>}
+      <label className="choice"><input type="checkbox" checked={form.identity} onChange={e=>set('identity',e.target.checked)}/>{t('أوافق على مشاركة هويتي مع الإدارة المعنية عند الحاجة','J’autorise la communication de mon identité à l’administration concernée si nécessaire','ⵇⴱⵍⵖ ⴰⴱⵟⵟⵓ ⵏ ⵜⵎⴰⴳⵉⵜ ⵉⵏⵓ ⴷ ⵜⴷⴱⵍⴰ')}</label>
+      <p className="muted">{t('دون موافقتك، تراسل المنظمة الإدارة دون ذكر هويتك.','Sans votre accord, l’organisation écrit à l’administration sans révéler votre identité.','ⵎⴽ ⵓⵔ ⵜⵇⴱⵉⵍⴷ، ⵜⴰⵙⵓⴷⵓⵜ ⴰⴷ ⵜⴰⵣⵏ ⵉ ⵜⴷⴱⵍⴰ ⴱⵍⴰ ⵉⵙⵎ ⵏⵏⴽ.')}</p>
+      <h3>{t('اختر رمزك السري','Choisissez votre code secret','ⵙⵜⵉ ⵜⴰⵙⴰⵔⵓⵜ ⵏⵏⴽ')}</h3>
+      <p className="muted">{t('ستحتاج إلى هذه الأرقام الستة مع رقم التتبع لفتح ملفك.','Pour consulter votre dossier, utilisez ces six chiffres avec le numéro de suivi.','ⵙⵙⵎⵔⵙ 6 ⵏ ⵉⵣⵡⵉⵍⵏ ⴷ ⵓⵟⵟⵓⵏ ⵏ ⵓⴹⴼⴰⵕ.')}</p>
+      <div className="field-grid">{label(codeLabel,<input autoComplete="off" required dir="ltr" type="password" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={form.code} onChange={e=>set('code',e.target.value)}/>)}{label(t('تأكيد الرمز السري','Confirmez le code secret','ⵙⵙⵉⴷⴷ ⵜⴰⵙⴰⵔⵓⵜ'),<input autoComplete="off" required dir="ltr" type="password" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={form.confirm} onChange={e=>set('confirm',e.target.value)}/>)}</div>
+      {form.contact!=='phone'&&<p className="callout">{t('احفظ رمزك جيداً. إذا نسيته دون أن ترفق رقم هاتف، فلن تتمكن من استرجاعه وستحتاج إلى تقديم شكاية جديدة.','Gardez votre code. Si vous l’oubliez sans avoir fourni de téléphone, vous devrez déposer une nouvelle plainte car le code sera irrécupérable.','ⵃⴹⵓ ⵜⴰⵙⴰⵔⵓⵜ. ⵎⴽ ⵜⵜⵓⴷ ⵜⵜ ⴱⵍⴰ ⵓⵟⵟⵓⵏ ⵏ ⵓⵜⵉⵍⵉⴼⵓⵏ، ⵓⵔ ⵜⵣⵎⵉⵔⴷ ⴰⴷ ⵜⵜ ⵜⵔⴰⵔⴷ. ⵉⵇⵇⴰⵏ ⴷ ⵓⵛⴽⵉ ⴰⵎⴰⵢⵏⵓ.')}</p>}
+      <p className="muted">{t('هذا النموذج يعمل في ذاكرة الصفحة فقط ولا يتيح استرجاع الرمز.','Ce prototype fonctionne en mémoire sur cette page, sans récupération de code.','ⵜⴰⵎⴷⵢⴰⵣⵜ ⴰⴷ ⴳ ⵜⵙⵏⴰ ⴰⴷ ⴽⴰ. ⵓⵔ ⵜⵣⵎⵉⵔⴷ ⴰⴷ ⵜⵔⴰⵔⴷ ⵜⴰⵙⴰⵔⵓⵜ.')}</p>
+    </>}
+    {error&&<p role="alert" className="error">{error}</p>}<div className="form-actions">{step===0?<button type="button" className="button secondary" onClick={()=>{setCategoryIndex(-1);setForm(emptyForm);go('home')}}>{t('إلغاء','Annuler','ⵙⵔⵖ')}</button>:<button type="button" className="button secondary" onClick={()=>{setStep(step-1);setError('')}}>{t('رجوع','Retour','ⴰⵖⵓⵍ')}</button>}<button className="button primary">{step<2?t('الخطوة التالية','Étape suivante','ⵜⴰⵙⵓⵔⵜ ⵉⴷⴷⴰⵏ'):t('إرسال الشكاية','Envoyer la plainte','ⴰⵣⴰⵏ ⵏ ⵓⵛⴽⵉ')}<Icon name="arrow" size={17}/></button></div></form><aside className="side-note"><span className="icon-box"><Icon name="shield"/></span><h3>{t('خصوصية ملفك','Confidentialité','ⵜⵓⴼⴼⵔⴰ')}</h3><p>{t('استخدم بيانات وهمية فقط. تبقى المدخلات في هذه الصفحة طوال الجلسة الحالية.','Utilisez uniquement des données fictives. Les saisies restent dans cette page pendant la session.','ⵙⵙⵎⵔⵙ ⵉⵙⴼⴽⴰ ⵏ ⵓⵔⵎⴰⵙ.')}</p></aside></div></>
   }
 
   function tracking() {

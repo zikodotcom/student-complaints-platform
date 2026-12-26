@@ -38,7 +38,7 @@ c.setStrokeColor(HexColor('#D9DED6')); c.line(64,159,1016,159)
 c.setFillColor(HexColor('#5B6D60')); c.setFont('Helvetica',11)
 for y,line in [(132,'Review prototype using fictional data. Civic initiative; no state endorsement or guaranteed outcome.'),
                (112,'Amazigh copy is provisional and requires native-speaker review. Backend services are not connected.'),
-               (75,'Based on the supplied project brief and technical specification. Original source HTML was unavailable.')]:
+               (75,'Based on the project brief and technical specification; questions follow the supplied interactive HTML.')]:
     c.drawString(64,y,line)
 c.save()
 print(target)

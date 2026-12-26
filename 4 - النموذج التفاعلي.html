@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>نموذج منصة شكايات الطلبة</title>
+<meta name="claude:search" content="نموذج تجريبي تفاعلي لمنصة شكايات الطلبة. يودع الطالب شكاية ويحصل على رقم تتبع ورمز سري، ثم يتابع ملفه مثل تتبع الإرساليات. ويمكن تجربة لوحة مسؤول المنصة والفرع واللجنة المركزية. Interactive student complaint tracker and case desk prototype in Arabic, with sample data.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c2417);--ink:light-dark(#12301f,#eef6ee);--soft:light-dark(#4c6455,#b2cbb9);--deep:light-dark(#17663b,#114a2b);--pale:light-dark(#f6f2d3,#1d3f2b);--line:light-dark(#c9d3b5,#3a634a);--hot:light-dark(#a8480a,#ffb454);--card:light-dark(#ffffff,#13301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Dubai","IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3,.id{font-family:"Dubai","Readex Pro","Segoe UI",Tahoma,sans-serif;line-height:1.3;margin:0}
+h1{font-size:clamp(30px,4.6vw,46px);font-weight:600}h2{font-size:24px;font-weight:600;outline:0}h3{font-size:17px;font-weight:600}
+p{margin:0}.soft{color:var(--soft)}small{font-size:14px}
+.id{direction:ltr;unicode-bidi:isolate;font-weight:700;letter-spacing:.04em;display:inline-block}
+.wrap{max-width:1180px;margin:auto;padding-inline:max(4vw,16px)}
+.demo{background:#f0eab8;color:#12301f;font-size:14px;padding-block:6px;font-weight:500}
+header{background:var(--deep);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding-block:12px}
+header b{font:600 17px/1.4 "Dubai","Readex Pro","Segoe UI",Tahoma,sans-serif}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:none;padding:8px 16px;font-weight:500}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid #f39c12;outline-offset:2px}.main:focus-visible{outline-color:#27ae60}h2:focus-visible{outline:0}
+nav button{border-color:#ffffff55;color:#fff;padding:6px 14px}
+nav button[aria-pressed=true]{background:#fff;color:#17663b;border-color:#fff}
+nav .who{align-self:center;font-weight:600;padding-inline:8px}
+.main{background:#f39c12;border-color:#f39c12;color:#12301f}
+.hero{background:var(--deep);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:36px;align-items:center;padding-block:clamp(28px,5vw,64px)}
+.hero p{font-size:18px;margin-top:12px;max-width:34em;color:#f3f1d8}
+.two{display:grid;gap:12px;margin-top:26px}
+.two button{text-align:start;padding:16px 20px;border-color:#ffffff66;color:#fff;line-height:1.5}
+.two button b{display:block;font:600 21px/1.4 "Dubai","Readex Pro","Segoe UI",Tahoma,sans-serif}.two .main{border-color:#f39c12;color:#12301f}
+.slip{background:#fff;color:#12301f;border-radius:14px;padding:24px 26px;transform:rotate(-2deg);box-shadow:10px 12px 0 #0e4527;max-width:430px;margin-inline:auto;width:100%}
+.slip .id{font-size:clamp(28px,7vw,40px);display:block;text-align:center;padding:14px 0;border-block:2px dashed #a9be98;margin-block:12px 18px}
+.way{list-style:none;margin:0;padding:0}
+.way li{position:relative;padding:0 30px 16px 0}
+.way li::before{content:"";position:absolute;right:3px;top:7px;width:14px;height:14px;border-radius:50%;background:#229954;z-index:1}
+.way li::after{content:"";position:absolute;right:9px;top:14px;bottom:-8px;width:2px;background:#a9be98}
+.way li:last-child{padding-bottom:0}.way li:last-child::after{display:none}
+.way li.now::before{background:#f39c12;box-shadow:0 0 0 4px #f39c1240}.way li.now b{font-weight:600}
+.way li.next{color:var(--soft)}.way li.next::before{background:var(--bg);border:2px solid #a9be98}
+.slip .way li.next{color:#4c6455}.slip .way li.next::before{background:#fff}
+.steps{padding-block:40px 56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:28px}
+.steps p{margin-top:6px}
+.page{padding-block:32px 64px}.narrow{max-width:680px}
+form,.stackc{display:grid;gap:20px;align-content:start}
+label,.lab{font-weight:500;display:block}label small,.lab small{font-weight:400;color:var(--soft);display:block}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);padding:9px 12px;margin-top:6px;font-size:16px}
+textarea{min-height:110px;resize:vertical;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button[aria-pressed=true]{background:#17663b;color:#fff;border-color:#17663b}
+.check{display:flex;gap:12px;align-items:flex-start;font-weight:400}.check input{width:22px;height:22px;margin:3px 0 0;flex:none;accent-color:#229954}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
+.err{color:var(--hot);font-weight:600}input.num{direction:ltr;text-align:right}span.num{direction:ltr;unicode-bidi:isolate}
+.bar{display:flex;gap:6px;margin:14px 0 24px}.bar i{flex:1;height:6px;border-radius:3px;background:var(--pale)}.bar i.on{background:#f39c12}
+.box{background:var(--pale);border-radius:12px;padding:18px 20px}
+.big{font-size:clamp(34px,9vw,54px)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+@media(min-width:820px){.cols{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.back{display:none}}
+@media(max-width:819px){.cols.open .list{display:none}.cols:not(.open) .det{display:none}}
+.list button{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 10px;font-weight:400}
+.list button[aria-current=true]{background:var(--pale)}
+.list .row{justify-content:space-between}
+.tag{font-size:14px;font-weight:500;border-radius:6px;padding:2px 9px;background:var(--pale);white-space:nowrap}.list button[aria-current=true] .tag{background:var(--bg)}
+.late{color:var(--hot);font-weight:600}span.late{font-size:14px}
+.msg{padding:12px 16px;border-radius:12px;background:var(--pale);white-space:pre-wrap;overflow-wrap:anywhere}.msg.me{background:none;border:1.5px solid var(--line)}
+.msg small{display:block;color:var(--soft)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:0}dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
+hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#12301f;color:#fff;border-radius:10px;padding:10px 18px;display:flex;gap:14px;align-items:center;max-width:calc(100vw - 32px);width:max-content;border:1px solid #ffffff40;z-index:9}#toast[hidden]{display:none}#toast button{color:#ffd28a;border:0;padding:4px 8px}
+footer{border-top:1px solid var(--line);padding-block:18px 90px}footer .wrap{justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="demo"><div class="wrap">نموذج تجريبي بحالات وهمية. لا تُدخل معطيات حقيقية: كل شيء يبقى في متصفحك ولا يصل إلى أحد.</div></div>
+<header><div class="wrap"><b>المنصة الوطنية لمنظمة التجديد الطلابي</b><nav id="roles" aria-label="فضاءات المنصة"></nav></div></header>
+<main id="app"></main>
+<footer><div class="wrap row"><small class="soft">مبادرة مدنية غير رسمية. لا تعوض المساطر الإدارية أو القضائية.</small><button id="reset" data-a="reset">إعادة النموذج إلى البداية</button></div></footer>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const ROLES={student:'الطالب',platform:'مسؤول المنصة',branch:'مسؤول الفرع',central:'مسؤول اللجنة المركزية'};
+// demo accounts only: a real platform checks accounts on the server
+const STAFF={platform:'platform',branch:'branch',central:'central'},PASS='demo2026';
+const RIGHTS='حقوق وكرامة';
+const CATS=['بيداغوجي','إداري','اجتماعي','بنية تحتية','خدمات رقمية','توجيه وإدماج',RIGHTS];
+const HINT={'بيداغوجي':'النقط، النتائج، الامتحانات','إداري':'التسجيل، الشواهد، الوثائق','اجتماعي':'المنحة، السكن، الإطعام','بنية تحتية':'القاعات، المختبرات، المكتبات','خدمات رقمية':'منصات التسجيل والنتائج','توجيه وإدماج':'الماستر، التداريب',[RIGHTS]:'التمييز، التحرش، الشطط'};
+const UNI=['جامعة محمد الخامس، الرباط','جامعة الحسن الثاني، الدار البيضاء','جامعة القاضي عياض، مراكش','جامعة سيدي محمد بن عبد الله، فاس','جامعة ابن زهر، أكادير','جامعة محمد الأول، وجدة','جامعة عبد المالك السعدي، تطوان','جامعة مولاي إسماعيل، مكناس','جامعة ابن طفيل، القنيطرة','جامعة الحسن الأول، سطات','جامعة شعيب الدكالي، الجديدة','جامعة السلطان مولاي سليمان، بني ملال'];
+// status: [label, what the student reads]
+const ST={open:['ملف مفتوح','سُجلت شكايتك وتنتظر المراجعة.'],review:['قيد المراجعة','يتحقق مسؤول المنصة من تصنيف الشكاية.'],info:['نحتاج معطيات إضافية','اقرأ رسالة المنظمة ورد عليها.'],branch:['لدى الفرع','يتابعها مسؤول لجنة النضال في فرعك.'],central:['لدى اللجنة المركزية','يدرس مسؤول اللجنة الآلية المناسبة.'],wait:['في انتظار رد الجهة','وصل الملف إلى الجهة المعنية ولم يصل الجواب.'],exec:['لدى اللجنة التنفيذية','تنظر اللجنة في فتح ملف ترافعي أو خطوة نضالية.'],mps:['لدى البرلمانيين','سُلم الملف للترافع لدى الوزارة.'],call:['انتظر اتصالا منا','سنتصل بك على الرقم الذي تركته.'],closed:['مغلق','انتهت معالجة الملف. يمكنك الاعتراض إذا لم يُحل مشكلك.']};
+const KEY='complaints-demo-2',DAY=864e5,now=()=>Date.now();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const when=t=>new Date(t).toLocaleDateString('ar-MA-u-nu-latn',{day:'numeric',month:'long'})+'، '+new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+const $=s=>document.querySelector(s);
+const last=c=>c.hist[c.hist.length-1];
+const mk=(id,pin,cat,uni,inst,title,desc,o,path)=>{const hist=path.map(([s,d])=>({s,t:now()-d*DAY}));return Object.assign({id,pin,cat,uni,inst,title,desc,files:[],name:'',phone:'',okAdmin:false,okBranch:false,sensitive:false,approved:path.length>2,owner:'platform',status:hist[hist.length-1].s,prev:'review',hist,msgs:[],notes:[],tries:0,lock:0},o)};
+const seed=()=>[
+ mk('T7K4-M9XQ','274913','بيداغوجي',UNI[8],'كلية العلوم','نقطة ناقصة في مادة التحليل','ظهرت النتيجة دون نقطة الامتحان الاستدراكي رغم أنني اجتزته ووقعت في لائحة الحضور.',{owner:'branch',okAdmin:true,phone:'0600 555 014',name:'طالبة في السنة الثانية',msgs:[{from:'org',t:now()-2*DAY,text:'من حقك طلب الاطلاع على ورقة الامتحان وتصحيح الخطأ المادي. أحلنا ملفك إلى الفرع ليتواصل مع الشعبة.'}],notes:[{by:ROLES.platform,t:now()-2*DAY,text:'التصنيف صحيح. حالة فردية، يكفي المستوى المحلي.'}]},[['open',5],['review',4],['branch',2]]),
+ mk('H3WP-6RTC','590218','اجتماعي',UNI[3],'الحي الجامعي','تسربات مياه ورطوبة في الغرف','الماء يتسرب من السقف في الطابق الثاني منذ ثلاثة أسابيع، والرطوبة وصلت إلى الأسرّة. معي صور.',{files:['plafond-1.jpg','plafond-2.jpg'],okAdmin:true},[['open',1]]),
+ mk('V8ND-2JKF','716340','اجتماعي',UNI[3],'الحي الجامعي','جودة الوجبات في المطعم','تكررت حالات توعك بعد وجبة العشاء هذا الشهر عند عدد من الطلبة.',{owner:'central',notes:[{by:ROLES.platform,t:now()-9*DAY,text:'ثالث شكاية عن نفس الحي هذا الشهر. أقترح ضمها في ملف واحد.'}]},[['open',12],['review',11],['central',9]]),
+ mk('Q4YB-X7GA','835127','إداري',UNI[4],'كلية الآداب والعلوم الإنسانية','تأخر شهادة الإجازة','طلبت الشهادة منذ شهرين وأحتاجها لملف الماستر.',{owner:'central',okAdmin:true,phone:'0600 555 027',msgs:[{from:'org',t:now()-6*DAY,text:'راسلنا إدارة الكلية باسم المنظمة. سنخبرك فور وصول الجواب.'}]},[['open',20],['review',19],['branch',17],['central',9],['wait',6]]),
+ mk('Z9CE-7MHU','402685',RIGHTS,UNI[1],'مؤسسة جامعية','سلوك مهين من موظف','تعرضت لكلام مهين أمام الطلبة عند شباك التسجيل.',{sensitive:true},[['open',2],['review',1]])];
+let cases,role='student',view='home',cur=null,sel=null,filter='mine',draft,step=1,err='',undo=null,tt;
+const blank=()=>({cat:'',uni:'',inst:'',title:'',desc:'',files:[],name:'',phone:'',contact:'',okAdmin:false,okBranch:false,sensitive:false,pin:'',pin2:'',tid:'',tpin:'',user:'',pass:''});
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d)&&d.length)return d}catch{}return seed()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cases))}catch{}};
+cases=load();draft=blank();
+const get=id=>cases.find(c=>c.id===id);
+const newId=()=>{const abc='ABCDEFGHJKMNPQRTUVWXY2346789',r=crypto.getRandomValues(new Uint32Array(8)),s=[...r].map(n=>abc[n%abc.length]).join(''),id=s.slice(0,4)+'-'+s.slice(4);return get(id)?newId():id};
+const weak=p=>/^(\d)\1{5}$/.test(p)||'01234567890'.includes(p)||'09876543210'.includes(p);
+const tell=(m,u)=>{const t=$('#toast');clearTimeout(tt);t.innerHTML=`<span>${esc(m)}</span>${u?'<button data-a="undo">تراجع</button>':''}`;t.hidden=false;tt=setTimeout(()=>t.hidden=true,7000)};
+const go=(c,s,owner)=>{c.status=s;if(owner)c.owner=owner;c.hist.push({s,t:now()})};
+const errp=()=>err?`<p class="err" role="alert">${esc(err)}</p>`:'';
+
+const home=()=>`<section class="hero"><div class="wrap"><div><h1>أودع شكايتك، وتابعها برقمها</h1><p>تقرأ المنظمة كل شكاية، وتوضح لك حقك، وتساندك لدى الجهة المختصة. دون حساب ودون بريد إلكتروني.</p><div class="two"><button class="main" data-a="new"><b>إنشاء شكاية</b>أودع شكاية جديدة</button><button data-a="track"><b>متابعة شكاية</b>لدي رقم تتبع ورمز سري</button></div></div><div class="slip"><h3>وصل الشكاية</h3><span class="id">T7K4-M9XQ</span><ul class="way"><li>ملف مفتوح</li><li>قيد المراجعة</li><li class="now"><b>لدى الفرع</b></li><li class="next">مغلق</li></ul></div></div></section>
+<section class="wrap steps"><div><h3>لا نفرض عليك اسمك</h3><p class="soft">الاسم ورقم الهاتف اختياريان. بدونهما تقرأ الجواب من صفحة المتابعة.</p></div><div><h3>أنت من يقرر</h3><p class="soft">لا تُرسل معطياتك إلى الإدارة إلا إذا وافقت على ذلك.</p></div><div><h3>ترى كل محطة</h3><p class="soft">كل انتقال للملف يظهر بتاريخه، مع رسائل المنظمة إليك.</p></div></section>`;
+
+const create=()=>{const d=draft;const body=[()=>`<div><span class="lab">ما نوع المشكل؟</span><div class="chips">${CATS.map(x=>`<button type="button" data-a="cat" data-v="${x}" aria-pressed="${d.cat===x}">${x}</button>`).join('')}</div>${d.cat?`<p class="soft" style="margin-top:8px">${HINT[d.cat]}</p>`:''}</div>
+${d.cat===RIGHTS?`<div class="box stackc"><label class="check"><input type="checkbox" id="f-sens" data-f="sensitive" ${d.sensitive?'checked':''}><span>هذه حالة حساسة (تحرش أو عنف)<small>يطلع عليها عدد محدود من الأشخاص فقط.</small></span></label><label class="check"><input type="checkbox" id="f-okb" data-f="okBranch" ${d.okBranch?'checked':''}><span>أوافق على أن يطلع عليها فرع المنظمة في مؤسستي</span></label></div>`:''}
+<div class="pair"><label>الجامعة<select id="f-uni" data-f="uni"><option value="">اختر الجامعة</option>${UNI.map(u=>`<option ${d.uni===u?'selected':''}>${u}</option>`).join('')}</select></label><label>المؤسسة<input id="f-inst" data-f="inst" value="${esc(d.inst)}" placeholder="مثلا: كلية العلوم"></label></div>`,
+()=>`<label>عنوان قصير<input id="f-title" data-f="title" maxlength="80" value="${esc(d.title)}" placeholder="مثلا: نقطة ناقصة في مادة"></label><label>ماذا وقع؟<small>متى وأين، وما الذي طلبته من الإدارة إن سبق أن تواصلت معها.</small><textarea id="f-desc" data-f="desc">${esc(d.desc)}</textarea></label><label>وثائق أو صور<small>اختياري. في هذا النموذج يُحفظ اسم الملف فقط.</small><input type="file" id="f-files" multiple></label>${d.files.length?`<p class="soft">${d.files.map(esc).join('، ')}</p>`:''}`,
+()=>`<div><span class="lab">كيف نوصل إليك الجواب؟</span><div class="chips"><button type="button" data-a="contact" data-v="site" aria-pressed="${d.contact==='site'}">عبر المنصة فقط</button><button type="button" data-a="contact" data-v="phone" aria-pressed="${d.contact==='phone'}">عبر المنصة والهاتف</button></div></div>
+${d.contact==='phone'?`<div class="pair"><label>رقم الهاتف<input id="f-phone" class="num" type="tel" data-f="phone" value="${esc(d.phone)}" placeholder="0600 555 000"></label><label>الاسم (اختياري)<input id="f-name" data-f="name" value="${esc(d.name)}"></label></div>`:''}
+<label class="check"><input type="checkbox" id="f-oka" data-f="okAdmin" ${d.okAdmin?'checked':''}><span>أوافق على إرسال معطياتي إلى الإدارة المعنية عند الحاجة<small>إذا لم توافق، تراسل المنظمة الإدارة دون ذكر هويتك.</small></span></label>
+<div class="box stackc"><div><h3>اختر رمزك السري</h3><p class="soft">6 أرقام تحتاجها مع رقم التتبع.${d.contact==='phone'?'':' احفظه جيدا: لا يمكن استرجاعه دون رقم هاتف.'}</p></div><div class="pair"><label>الرمز السري<input id="f-pin" class="num" type="password" inputmode="numeric" maxlength="6" autocomplete="off" data-f="pin" value="${esc(d.pin)}"></label><label>أعد كتابة الرمز<input id="f-pin2" class="num" type="password" inputmode="numeric" maxlength="6" autocomplete="off" data-f="pin2" value="${esc(d.pin2)}"></label></div></div>`][step-1]();
+return `<div class="wrap page narrow"><h2 tabindex="-1">${['المشكل والمؤسسة','تفاصيل الشكاية','الجواب والحماية'][step-1]}</h2><div class="bar" role="img" aria-label="الخطوة ${step} من 3">${[1,2,3].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div><form id="create" novalidate>${body}${errp()}<div class="row"><button class="main">${step<3?'التالي':'إرسال الشكاية'}</button><button type="button" data-a="prev">${step>1?'السابق':'إلغاء'}</button></div></form></div>`};
+
+const receipt=()=>`<div class="wrap page narrow stackc"><h2 tabindex="-1">سُجلت شكايتك</h2><div class="box" style="text-align:center"><p>رقم التتبع</p><span class="id big">${cur}</span><p class="soft">والرمز السري هو الأرقام الستة التي اخترتها.</p></div><p>احتفظ بالرقم والرمز معا. الرقم وحده لا يفتح الملف.</p><div class="row"><button class="main" data-a="open-mine">افتح صفحة المتابعة</button><button data-a="copy" data-v="${cur}">نسخ الرقم</button><button data-a="to-desk">شاهدها عند مسؤول المنصة</button><button data-a="home">الصفحة الأولى</button></div></div>`;
+
+const track=()=>`<div class="wrap page narrow"><h2 tabindex="-1">متابعة شكاية</h2><form id="track" style="margin-top:20px" novalidate><div class="pair"><label>رقم التتبع<input id="t-id" class="num" data-f="tid" value="${esc(draft.tid)}" autocomplete="off" maxlength="9" placeholder="T7K4-M9XQ"></label><label>الرمز السري<input id="t-pin" class="num" data-f="tpin" value="${esc(draft.tpin)}" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label></div>${errp()}<div class="row"><button class="main">عرض الملف</button><button type="button" data-a="home">رجوع</button></div></form><div class="box" style="margin-top:28px"><h3>للتجربة</h3><p class="soft">استعمل الرقم <span class="id">T7K4-M9XQ</span> والرمز <span class="id">274913</span></p><button data-a="fill" style="margin-top:10px">املأ الخانتين</button></div></div>`;
+
+const login=()=>`<div class="wrap page narrow"><h2 tabindex="-1">دخول المسؤولين</h2><p class="soft" style="margin-top:8px">هذا الفضاء لمسؤولي المنظمة فقط، وهي التي تنشئ حساباتهم. الطالب لا يحتاج إلى حساب.</p><form id="login" style="margin-top:20px" novalidate><div class="pair"><label>اسم المستخدم<input id="l-user" class="num" data-f="user" value="${esc(draft.user)}" autocomplete="off" autocapitalize="none" spellcheck="false"></label><label>كلمة المرور<input id="l-pass" class="num" type="password" data-f="pass" value="${esc(draft.pass)}" autocomplete="off"></label></div>${errp()}<div class="row"><button class="main">دخول</button><button type="button" data-a="home">رجوع</button></div></form><div class="box" style="margin-top:28px"><h3>للتجربة</h3><p class="soft">اختر حسابا لملء الخانتين، ثم اضغط على "دخول". كل حساب يفتح فضاء مختلفا.</p><div class="chips">${Object.keys(STAFF).map(k=>`<button type="button" data-a="acc" data-v="${k}" aria-pressed="${draft.user===STAFF[k]}">${ROLES[k]}</button>`).join('')}</div></div></div>`;
+
+const thread=(c,me)=>c.msgs.length?c.msgs.map(m=>`<div class="msg ${m.from===me?'me':''}"><small>${m.from==='org'?'المنظمة':'الطالب'}، ${when(m.t)}</small>${esc(m.text)}${m.files?.length?`<small>مرفقات: ${m.files.map(esc).join('، ')}</small>`:''}</div>`).join(''):'<p class="soft">لا توجد رسائل بعد.</p>';
+const route=c=>`<ul class="way">${c.hist.map((h,i)=>{const n=i===c.hist.length-1;return `<li class="${n?'now':''}">${n?'<b>':''}${ST[h.s][0]}${n?'</b>':''}<br><small class="soft">${when(h.t)}</small></li>`}).join('')}${c.status==='closed'?'':'<li class="next">مغلق</li>'}</ul>`;
+
+const file=()=>{const c=get(cur),s=ST[c.status],shut=c.status==='closed';return `<div class="wrap page"><div class="row" style="justify-content:space-between;margin-bottom:22px"><div><span class="id soft">${c.id}</span><h2 tabindex="-1">${esc(c.title)}</h2></div><button data-a="home">خروج من الملف</button></div><div class="box" style="margin-bottom:28px"><h3>${s[0]}</h3><p>${s[1]}</p></div><div class="cols open"><section class="stackc"><h3>مسار الملف</h3>${route(c)}</section><section class="stackc"><h3>الرسائل</h3>${thread(c,'student')}<form id="reply"><label>${shut?'لماذا تعترض على الإغلاق؟':'أضف ردا أو معلومة'}<textarea id="r-text"></textarea></label>${shut?'':'<label>وثيقة (اختياري)<input type="file" id="r-files" multiple></label>'}${errp()}<div><button class="main">${shut?'إعادة فتح الملف':'إرسال'}</button></div></form></section></div></div>`};
+
+const acts=c=>{const a=[],add=(v,t,why,main)=>a.push({v,t,why,main});if(c.status==='closed'||c.owner!==role)return a;
+ if(role==='platform'){const n=c.approved?'':'صادق على التصنيف أولا لتفعيل الإحالة.';add('branch','إحالة إلى الفرع',n||(c.sensitive&&!c.okBranch?'حالة حساسة، والطالب لم يوافق على اطلاع الفرع عليها.':''),1);add('central','إحالة إلى اللجنة المركزية',n,1)}
+ if(role==='branch'){add('waitb','راسلنا الإدارة المحلية','',1);add('central','رفع إلى اللجنة المركزية')}
+ if(role==='central'){add('wait','مراسلة الجهة المعنية','',1);add('wassit','مساندة الطالب لدى مؤسسة الوسيط');add('mps','رفع إلى البرلمانيين');add('exec','طرح على اللجنة التنفيذية')}
+ add('info','طلب معطيات إضافية');if(c.phone)add('call','إخبار الطالب بأننا سنتصل به');
+ if(role==='platform')add('close','إغلاق الملف');else add('back','إعادة إلى مسؤول المنصة للإغلاق');return a};
+
+const detail=c=>{const L=acts(c),why=L.find(a=>a.why)?.why;return `<button class="back" data-a="unsel" style="justify-self:start">رجوع إلى اللائحة</button><div><span class="id soft">${c.id}</span><h2>${esc(c.title)}</h2></div><p style="overflow-wrap:anywhere">${esc(c.desc)}</p><dl><dt>المؤسسة</dt><dd>${esc(c.inst)}، ${esc(c.uni)}</dd><dt>التواصل</dt><dd>${c.phone?`<span class="num">${esc(c.phone)}</span>${c.name?'، '+esc(c.name):''}`:'عبر المنصة فقط، دون هوية'}</dd><dt>المعطيات</dt><dd>${c.okAdmin?'وافق الطالب على إرسالها إلى الإدارة':'لم يوافق: تُراسل الإدارة دون هويته'}</dd>${c.files.length?`<dt>مرفقات</dt><dd>${c.files.map(esc).join('، ')}</dd>`:''}${c.sensitive?`<dt>تنبيه</dt><dd class="late">حالة حساسة${c.okBranch?'، وافق الطالب على اطلاع الفرع':''}</dd>`:''}</dl>
+${role==='platform'&&c.owner==='platform'&&c.status!=='closed'?`<div class="box"><label>تصنيف الشكاية<select id="d-cat">${CATS.map(x=>`<option ${c.cat===x?'selected':''}>${x}</option>`).join('')}</select></label><button data-a="approve" style="margin-top:12px" class="${c.approved?'':'main'}">${c.approved?'تمت المصادقة. تحديث التصنيف':'المصادقة على التصنيف'}</button></div>`:''}
+${L.length?`<label>رسالة إلى الطالب<small>يقرؤها في صفحة المتابعة. ضرورية عند طلب معطيات أو إغلاق الملف.</small><textarea id="d-msg"></textarea></label>${errp()}<div class="row">${L.map(a=>`<button data-a="act" data-v="${a.v}" class="${a.main?'main':''}" ${a.why?'disabled':''}>${a.t}</button>`).join('')}</div>${why?`<p class="soft">${why}</p>`:''}`:`<p class="box">${c.status==='closed'?'الملف مغلق.':'الملف الآن لدى '+ROLES[c.owner]+'.'}</p>`}
+<hr><h3>مسار الملف</h3>${route(c)}<hr><h3>الرسائل مع الطالب</h3>${thread(c,'org')}<hr><div><h3>ملاحظات داخلية</h3><p class="soft">لا يراها الطالب.</p></div>${c.notes.map(n=>`<div class="msg me"><small>${esc(n.by)}، ${when(n.t)}</small>${esc(n.text)}</div>`).join('')}<form id="note"><label>ملاحظة جديدة<input id="n-text" autocomplete="off"></label><div><button>إضافة الملاحظة</button></div></form>`};
+
+const seen=()=>cases.filter(c=>role==='platform'||c.owner===role);
+const F={mine:c=>c.status!=='closed'&&c.owner===role,closed:c=>c.status==='closed',all:()=>true};
+const desk=()=>{const vis=seen(),L=vis.filter(F[filter]).sort((a,b)=>last(b).t-last(a).t),c=sel&&vis.find(x=>x.id===sel);
+return `<div class="wrap page"><h2 tabindex="-1">${{platform:'كل الشكايات تمر من هنا',branch:'الشكايات المحالة إلى الفرع',central:'الملفات التي تتجاوز الفرع'}[role]}</h2><div class="chips" style="margin-bottom:20px">${[['mine','تنتظر قراري'],...(role==='platform'?[['closed','مغلقة'],['all','الكل']]:[])].map(([v,t])=>`<button data-a="filter" data-v="${v}" aria-pressed="${filter===v}">${t} (${vis.filter(F[v]).length})</button>`).join('')}</div><div class="cols ${c?'open':''}"><section class="list">${L.length?L.map(x=>`<button data-a="sel" data-v="${x.id}" aria-current="${sel===x.id}"><span class="row"><b>${esc(x.title)}</b><span class="tag">${ST[x.status][0]}</span></span><span class="soft">${esc(x.cat)}، ${esc(x.uni)}</span></button>`).join(''):'<p class="soft">لا توجد ملفات في هذه الخانة.</p>'}</section><section class="det stackc">${c?detail(c):'<p class="box">اختر شكاية من اللائحة لقراءتها واتخاذ القرار.</p>'}</section></div></div>`};
+
+const draw=focus=>{$('#roles').innerHTML=role==='student'?`<button data-a="home" aria-pressed="${view!=='login'}">فضاء الطالب</button><button data-a="login" aria-pressed="${view==='login'}">دخول المسؤولين</button>`:`<span class="who">${ROLES[role]}</span><button data-a="logout">تسجيل الخروج</button>`;
+ $('#app').innerHTML=role==='student'?{home,create,receipt,track,file,login}[view]():desk();if(focus){scrollTo(0,0);$('#app h2[tabindex]')?.focus({preventScroll:true})}};
+const nav=v=>{view=v;err='';draw(true)};
+const did=m=>{save();draw();tell(m,true)};
+const openCase=c=>{if(c&&role==='platform'&&c.status==='open'){go(c,'review');save()}};
+
+const A={
+ login:()=>{sel=null;draft=blank();nav('login')},logout:()=>{role='student';sel=cur=null;draft=blank();nav('login')},acc:v=>{draft.user=STAFF[v];draft.pass=PASS;err='';draw()},
+ home:()=>{cur=null;draft=blank();nav('home')},new:()=>{draft=blank();step=1;nav('create')},track:()=>{draft=blank();nav('track')},
+ cat:v=>{draft.cat=v;if(v!==RIGHTS)draft.sensitive=draft.okBranch=false;err='';draw()},
+ contact:v=>{draft.contact=v;if(v==='site')draft.phone=draft.name='';err='';draw()},
+ prev:()=>{if(step>1){step--;nav('create')}else nav('home')},
+ 'open-mine':()=>nav('file'),'to-desk':()=>{sel=cur;draft=blank();nav('login')},
+ copy:async v=>{try{await navigator.clipboard.writeText(v);tell('نُسخ الرقم')}catch{tell('تعذر النسخ. انقل الرقم يدويا.')}},
+ fill:()=>{draft.tid='T7K4-M9XQ';draft.tpin='274913';err='';draw()},
+ filter:v=>{filter=v;sel=null;draw()},sel:v=>{sel=v;err='';openCase(get(v));draw();if(innerWidth<820)scrollTo(0,0)},unsel:()=>{sel=null;err='';draw()},
+ approve:()=>{undo=JSON.stringify(cases);const c=get(sel),v=$('#d-cat').value;c.notes.push({by:ROLES[role],t:now(),text:v!==c.cat?`صُحح التصنيف من "${c.cat}" إلى "${v}".`:`صودق على التصنيف: ${v}.`});c.cat=v;c.approved=true;err='';did('تمت المصادقة على التصنيف')},
+ undo:()=>{if(undo){cases=JSON.parse(undo);undo=null;save();draw();$('#toast').hidden=true}},
+ reset:()=>{undo=JSON.stringify(cases);cases=seed();sel=cur=null;role='student';view='home';filter='mine';err='';save();draw(true);tell('عاد النموذج إلى البداية',true)},
+ act:v=>{const c=get(sel),m=$('#d-msg').value.trim();if((v==='info'||v==='close')&&!m){err=v==='info'?'اكتب للطالب ما تحتاجه بالضبط.':'اذكر للطالب سبب الإغلاق ونتيجة الملف.';draw();$('#d-msg').focus();return}
+  undo=JSON.stringify(cases);err='';const anon=c.okAdmin?'':' دون ذكر هوية الطالب',pause=c.status==='info'||c.status==='call'?c.prev:c.status;
+  const [s,owner,note]={branch:['branch','branch','أُحيلت إلى الفرع.'],central:['central','central','أُحيلت إلى اللجنة المركزية.'],waitb:['wait','','روسلت الإدارة المحلية'+anon+'.'],wait:['wait','','روسلت الجهة المعنية باسم المنظمة'+anon+'.'],wassit:['wait','','مساندة الطالب في شكايته لدى مؤسسة الوسيط.'],mps:['mps','','سُلم الملف إلى البرلمانيين دون أسماء.'],exec:['exec','','طُرح الملف على اللجنة التنفيذية.'],back:['review','platform','أُعيد إلى مسؤول المنصة للإغلاق.'],info:['info','','طُلبت معطيات إضافية من الطالب.'],call:['call','','تقرر الاتصال بالطالب هاتفيا.'],close:['closed','','أُغلق الملف.']}[v];
+  if(s==='info'||s==='call')c.prev=pause;go(c,s,owner);c.notes.push({by:ROLES[role],t:now(),text:note});if(m)c.msgs.push({from:'org',t:now(),text:m});did('سُجل القرار: '+ST[s][0])}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v)});
+document.addEventListener('input',e=>{const f=e.target.dataset.f;if(f)draft[f]=e.target.type==='checkbox'?e.target.checked:e.target.value});
+document.addEventListener('change',e=>{if(e.target.id==='f-files')draft.files=[...e.target.files].map(f=>f.name)});
+const fail=m=>{err=m;draw();$('.err')?.scrollIntoView({block:'nearest'})};
+document.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id,d=draft;
+ if(id==='create'){
+  if(step===1){if(!d.cat)return fail('اختر نوع المشكل.');if(!d.uni||!d.inst.trim())return fail('حدد الجامعة والمؤسسة.')}
+  if(step===2){if(!d.title.trim())return fail('اكتب عنوانا قصيرا.');if(d.desc.trim().length<15)return fail('اشرح ما وقع في جملة أو جملتين على الأقل.')}
+  if(step<3){step++;return nav('create')}
+  if(!d.contact)return fail('اختر كيف نوصل إليك الجواب.');if(d.contact==='phone'&&d.phone.replace(/\D/g,'').length<10)return fail('رقم الهاتف غير مكتمل.');
+  if(!/^\d{6}$/.test(d.pin))return fail('الرمز السري يتكون من 6 أرقام.');if(weak(d.pin))return fail('هذا الرمز سهل التخمين. اختر أرقاما أخرى.');if(d.pin!==d.pin2)return fail('الرمزان غير متطابقين.');
+  const c=mk(newId(),d.pin,d.cat,d.uni,d.inst.trim(),d.title.trim(),d.desc.trim(),{files:d.files,name:d.name.trim(),phone:d.phone.trim(),okAdmin:d.okAdmin,okBranch:d.okBranch,sensitive:d.sensitive},[['open',0]]);cases.unshift(c);cur=c.id;draft=blank();save();return nav('receipt')}
+ if(id==='login'){const r=Object.keys(STAFF).find(k=>STAFF[k]===d.user.trim().toLowerCase());if(!r||d.pass!==PASS)return fail('اسم المستخدم أو كلمة المرور غير صحيح.');role=r;filter='mine';view='home';err='';draft=blank();if(sel)openCase(get(sel));return draw(true)}
+ if(id==='track'){const raw=d.tid.toUpperCase().replace(/[^A-Z0-9]/g,''),c=get(raw.slice(0,4)+'-'+raw.slice(4)),bad='رقم التتبع أو الرمز السري غير صحيح.';if(!c)return fail(bad);
+  if(c.lock>now())return fail('توقف الدخول إلى هذا الملف مؤقتا. أعد المحاولة بعد '+Math.ceil((c.lock-now())/1000)+' ثانية.');
+  if(c.pin!==d.tpin){c.tries++;const stop=c.tries>=5;if(stop){c.tries=0;c.lock=now()+3e4}save();return fail(stop?'5 محاولات خاطئة: توقف الدخول 30 ثانية في هذا النموذج، و15 دقيقة في المنصة.':bad)}
+  c.tries=0;cur=c.id;draft=blank();save();return nav('file')}
+ if(id==='reply'){const c=get(cur),t=$('#r-text').value.trim(),fs=[...($('#r-files')?.files||[])].map(f=>f.name);if(!t&&!fs.length)return fail('اكتب ردك أو أرفق وثيقة.');c.msgs.push({from:'student',t:now(),text:t||'أضفت وثيقة.',files:fs});c.files.push(...fs);
+  if(c.status==='closed')go(c,'review','platform');else if(c.status==='info')go(c,c.prev);err='';save();draw();return tell('وصل ردك إلى المنظمة')}
+ if(id==='note'){const t=$('#n-text').value.trim();if(!t)return;undo=JSON.stringify(cases);get(sel).notes.push({by:ROLES[role],t:now(),text:t});did('أضيفت الملاحظة')}
+});
+draw();
+}
+</script>
+</body>
+</html>

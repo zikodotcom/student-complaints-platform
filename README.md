@@ -21,7 +21,7 @@ The frontend uses **React 19, TypeScript and Vite**, matching the technical spec
 - Arabic uses right-to-left layout. French and Amazigh use left-to-right layout.
 - Amazigh Tifinagh copy is provisional and needs a native speaker's review before publication.
 - The language and palette controls are available in the interface.
-- The original source HTML and concept-paper Markdown named by the brief were not present. The supplied brief provides the requirements.
+- The supplied `4 - النموذج التفاعلي.html` informs the complaint form's questions and three-step sequence. The website keeps its own layout and visual style. The original concept-paper Markdown is not present; the supplied brief provides the broader requirements.
 - The rights guide is illustrative procedural content, not verified legal advice.
 - The staff desk is a visual demonstration, not authenticated access or server-enforced authorization.
 

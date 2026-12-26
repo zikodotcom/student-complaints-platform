@@ -54,6 +54,7 @@ svg{display:inline-block;vertical-align:middle;flex-shrink:0}
 .hero p{max-width:510px;font-size:17px;color:#e1e9de}
 .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:22px}
 .button{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid transparent;border-radius:9px;padding:11px 16px;min-height:42px;font-size:14px;font-weight:700;line-height:1.3}
+.nav-cta,.filing-cta{font-size:16px}
 .primary{background:var(--primary);color:#fff}
 .hero .primary,.closing .primary{background:var(--accent);color:var(--on-accent)}
 .hero-secondary{border-color:#ffffff59;background:#ffffff0b;color:#fff}
