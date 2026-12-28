@@ -1,0 +1,87 @@
+name: Full stack
+
+on:
+  push:
+    paths: ['backend/**', 'src/**', 'public/**', 'frontend/**', 'scripts/**', 'package*.json', 'vite.config.ts', 'tsconfig.json', 'index.html', '.dockerignore', '.github/workflows/backend.yml', 'compose.yaml']
+  pull_request:
+    paths: ['backend/**', 'src/**', 'public/**', 'frontend/**', 'scripts/**', 'package*.json', 'vite.config.ts', 'tsconfig.json', 'index.html', '.dockerignore', '.github/workflows/backend.yml', 'compose.yaml']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: complaints_ci
+          POSTGRES_PASSWORD: disposable-ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d complaints_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      ConnectionStrings__Default: Host=127.0.0.1;Database=complaints_ci;Username=postgres
+      PGPASSWORD: disposable-ci-only
+      ASPNETCORE_URLS: http://127.0.0.1:8080
+      SMOKE_BASE_URL: http://127.0.0.1:8080
+      SMOKE_STAFF_USERNAME: ci-officer1
+      SMOKE_STAFF_PASSWORD: only-ci-test-294719
+      API_DLL: backend/src/Complaints.Api/bin/Release/net10.0/Complaints.Api.dll
+      E2E_BASE_URL: http://127.0.0.1:5174
+      E2E_API_URL: http://127.0.0.1:8080
+      E2E_STAFF_USERNAME: ci-officer1
+      E2E_STAFF_PASSWORD: only-ci-test-294719
+      Sensitive__ReaderIds__0: 11111111-1111-4111-8111-111111111111
+      Sensitive__ReaderIds__1: 22222222-2222-4222-8222-222222222222
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore backend/Complaints.slnx
+      - run: dotnet build backend/Complaints.slnx -c Release --no-restore
+      - run: dotnet test backend/Complaints.slnx -c Release --no-build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Migrate and provision disposable test accounts
+        run: |
+          dotnet "$API_DLL" --migrate
+          Seed__Id="$Sensitive__ReaderIds__0" Seed__Username="$SMOKE_STAFF_USERNAME" Seed__Password="$SMOKE_STAFF_PASSWORD" dotnet "$API_DLL" --seed-staff
+          Seed__Id="$Sensitive__ReaderIds__1" Seed__Username=ci-officer2 Seed__Password=only-ci-test-870164 dotnet "$API_DLL" --seed-staff
+      - name: Verify PostgreSQL API and browser workflows
+        run: |
+          dotnet "$API_DLL" &
+          api_pid=$!
+          npm run dev -- --host 127.0.0.1 --port 5174 --strictPort > /tmp/vite.log 2>&1 &
+          vite_pid=$!
+          trap 'kill "$api_pid" "$vite_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 "$SMOKE_BASE_URL/health/ready"
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 "$E2E_BASE_URL/"
+          python3 backend/scripts/smoke.py
+          # Credential endpoints share a one-minute rate-limit window.
+          sleep 65
+          npm run test:e2e
+          sleep 65
+          node scripts/check-dashboard.cjs
+          sleep 65
+          node scripts/check-administration.cjs
+          sleep 65
+          node scripts/check-case-workspace.cjs
+          sleep 65
+          node scripts/check-staff-admin.cjs

@@ -1,55 +1,65 @@
-# Tawassol — interface prototype
+# Tawassol — student complaints platform
 
-A responsive student-complaints website based on `PROJECT_BRIEF.md` and the supplied technical specification. The public layout uses a horizontal masthead, a landing page, mobile navigation and a site footer. Tawassol is a proposed visual identity for review; it is not an official organization logo.
+An integrated React, TypeScript and Vite website with an ASP.NET Core 10 API, EF Core and PostgreSQL 17. Students can file and track complaints, exchange public messages, manage consent and upload scanned PDFs. Authorized staff can qualify, refer and close cases, record correspondence and manage the guide and staff directory according to role.
 
-## Run
+## Run with Docker Compose
+
+Copy `.env.example` to `.env` and set a unique random `POSTGRES_PASSWORD`. Set distinct `READER_ONE_ID` and `READER_TWO_ID` UUIDs for the two initial Platform officers. Keep the environment file private.
 
 ```sh
-npm install
+umask 077
+cp -n .env.example .env
+docker compose up -d --build
+docker compose ps -a
+curl -fsS http://127.0.0.1:8080/health/ready
+```
+
+Configure `.env` before running `up`. The website is at [http://localhost:8081](http://localhost:8081) and the API at [http://127.0.0.1:8080](http://127.0.0.1:8080). Compose migrates the database before starting the API. Readiness checks database connectivity and migrations.
+
+An empty installation requires two active Platform accounts before intake. Follow the [staff provisioning instructions](backend/README.md#provision-staff) using the UUIDs in `.env`. Sign in through **Bureau de suivi** or the team link in the footer. Platform staff can use **Gestion** to create branches, institutions and staff accounts and publish guide articles. Associate institutions with branches to enable branch referrals. No sample accounts, institutions or guide articles are installed.
+
+PDF uploads require ClamAV. Set `FILES_SCANNER_HOST=clamav` in `.env`, then run `docker compose --profile uploads up -d --build`. Uploads fail closed until the scanner is available. See [backend setup](backend/README.md#files) for storage and keyring details.
+
+## Local development
+
+Use Node.js 22+, .NET SDK 10 and PostgreSQL. Follow the [backend SDK setup](backend/README.md#local-sdk-workflow) to migrate and provision two Platform accounts. Configure the sensitive reader UUIDs to match those accounts.
+
+```sh
+npm ci
 npm run dev -- --host 127.0.0.1
 ```
 
+Vite proxies `/api` and `/health` to `http://127.0.0.1:8080` by default. Set `API_PROXY_TARGET` in `.env` to change the development target. For a separately hosted API, build the frontend with `VITE_API_BASE_URL` set to the API origin and configure the API’s exact `Cors__Origins__0` origin. The Compose frontend proxies requests internally.
+
+Sessions live in browser memory. Reloading requires a new login. The receipt and secret code must be saved by the student because phone recovery is unavailable. The interface supports Arabic RTL, French and provisional Amazigh Tifinagh copy. Native-speaker review remains necessary.
+
+After staff login, a dedicated dashboard provides sidebar navigation for the overview, cases, correspondence, role-specific advocacy and administration. The sidebar moves to the right for Arabic and becomes a keyboard-accessible drawer on phones. The public student website retains its own navigation.
+
+The administration page separates team accounts, branches, institutions and guide articles into searchable tabs. Add/edit forms open in focused dialogs. New guide articles start as drafts until explicitly published.
+
+The complaint workspace searches all permitted cases and filters them by state, category and institution. Opening a case provides separate tabs for its summary, follow-up, messages, correspondence and history. Search and filters are retained when returning to the list. Public student messages and internal team notes are shown separately.
+
+## Verification
+
 ```sh
+npm test
 npm run build
-npm run preview
+dotnet test backend/Complaints.slnx
 ```
 
-The frontend uses **React 19, TypeScript and Vite**, matching the technical specification PDF. The specification's Django REST Framework, PostgreSQL, S3 and FCM services are future integration points. This deliverable is a frontend demonstration using fictional data. It is not connected to those services and must not collect real complaints or be deployed as a secure case-management system.
-
-## Review
-
-- Arabic uses right-to-left layout. French and Amazigh use left-to-right layout.
-- Amazigh Tifinagh copy is provisional and needs a native speaker's review before publication.
-- The language and palette controls are available in the interface.
-- The supplied `4 - النموذج التفاعلي.html` informs the complaint form's questions and three-step sequence. The website keeps its own layout and visual style. The original concept-paper Markdown is not present; the supplied brief provides the broader requirements.
-- The rights guide is illustrative procedural content, not verified legal advice.
-- The staff desk is a visual demonstration, not authenticated access or server-enforced authorization.
-
-Direct preview routes use `?view=home|file|track|guide|desk&lang=ar|fr|zgh`. Add `&demo=1` to display the fictional case timeline. Sample case: `T7K4-M9XQ`, code `274913`.
-
-## Change the colors
-
-Edit the variables at the top of `src/styles.css`: `--primary`, `--deep`, `--accent`, `--bg`, `--paper`, `--soft`, `--ink`, `--muted`, `--line`, and `--hero`. The default palette now follows the supplied reference: jade `#01A46A`, teal `#0E474E`, dark `#203430`, mint `#D3F2E7`, and off-white `#F7F7F7`. It retains the internal `forest` selector key. Semantic tokens such as `--on-accent`, `--hero-accent`, `--badge-bg`, `--badge-ink`, and `--focus` control contrast and status details. The `data-palette="indigo"` and `data-palette="clay"` blocks preserve the alternative palettes. Shared components use these values automatically.
-
-## PDF and previews
-
-The interface booklet is in `output/pdf/tawassol-interface-prototype.pdf`. Desktop and mobile screenshots are in `output/previews/`.
-
-To regenerate while Vite is running:
+For browser regression, use an isolated migrated PostgreSQL database and running API and Vite servers. Provision two Platform accounts with configured sensitive reader IDs. Install Playwright and Chromium, then set `E2E_BASE_URL`, `E2E_API_URL`, `E2E_STAFF_USERNAME` and `E2E_STAFF_PASSWORD` in the process environment.
 
 ```sh
-node scripts/export-prototype.cjs
-node scripts/check-prototype.cjs
-python3 scripts/create-cover.py
-python3 scripts/assemble-pdf.py
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+npm run test:e2e
+node scripts/check-staff-admin.cjs
 ```
 
-The export needs Playwright, Chromium and Python `pypdf` and `reportlab`. The script detects this workspace's bundled Playwright; set `CHROMIUM_PATH` and `PROTOTYPE_URL` for other environments. PDF pages retain browser-rendered text and shapes.
+Allow at least one minute between suites for the API’s credential rate limit. These tests create persistent synthetic records and must never target production. Browser screenshots go to `tmp/e2e/`. CI also runs the PostgreSQL HTTP smoke test. See the [API contract](backend/API.md) and [implementation notes](backend/IMPLEMENTATION.md).
 
-## Font
+## Design and deployment
 
-The bundled Noto Sans Tifinagh font uses the SIL Open Font License; see `public/fonts/OFL.txt`.
+Routes use `?view=home|file|track|guide|desk&lang=ar|fr|zgh`. Palette variables live in `src/styles.css`. The bundled Noto Sans Tifinagh font uses the SIL Open Font License in `public/fonts/OFL.txt`.
 
-## Next review
-
-Approve the interface direction and have native speakers review the copy before beginning the brief's backend delivery phases. Hosting, retention, recovery, legal review and staff permissions remain open project decisions.
+The PDF and screenshots under `output/` document the earlier interface prototype. Their export scripts refer to that historical design. Before handling real complaints, complete legal and translation review, deploy HTTPS and staff MFA, establish retention and recovery policies, and test backup and restore procedures. See the backend notes for operational limits.

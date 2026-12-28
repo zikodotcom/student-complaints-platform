@@ -7,4 +7,10 @@ tmp/
 .env.*
 !.env.example
 output/previews/
+**/bin/
+**/obj/
+**/TestResults/
+**/private-files/
+**/keys/
+__pycache__/
 

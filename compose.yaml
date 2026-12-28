@@ -1,0 +1,80 @@
+x-application: &application
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  environment:
+    ConnectionStrings__Default: Host=postgres;Database=complaints;Username=complaints
+    Files__Root: /app/private-files
+    DataProtection__KeyPath: /app/keys
+    Files__ScannerHost: ${FILES_SCANNER_HOST:-}
+    Cors__Origins__0: ${CORS_ORIGIN:-http://localhost:5173}
+    Sensitive__ReaderIds__0: ${READER_ONE_ID:-f815e726-c4a1-4c53-a5d4-94f70f048f8d}
+    Sensitive__ReaderIds__1: ${READER_TWO_ID:-4d3a75b1-94bb-42b6-914b-061bd798422d}
+    PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8081:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: complaints
+      POSTGRES_DB: complaints
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - complaints-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "complaints", "-d", "complaints"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *application
+    command: ["--migrate"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *application
+    volumes:
+      - private-files:/app/private-files
+      - keyring:/app/keys
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/health/ready"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+
+  clamav:
+    image: clamav/clamav:stable
+    # The official stable image currently publishes amd64 only; emulate on Apple Silicon.
+    platform: ${CLAMAV_PLATFORM:-linux/amd64}
+    profiles: ["uploads"]
+    volumes:
+      - signatures:/var/lib/clamav
+
+volumes:
+  signatures:
+  keyring:
+  private-files:
+  complaints-data:
